@@ -26,7 +26,7 @@ import org.testcontainers.utility.MountableFile;
 @Testcontainers(disabledWithoutDocker = true)
 class ClusteredWireMockContainerIT {
 
-  private static final DockerImageName WIREMOCK = DockerImageName.parse("wiremock/wiremock:3.13.2");
+  private static final DockerImageName WIREMOCK = DockerImageName.parse("wiremock/wiremock:3.13.3");
   private static final int PORT = 8080;
   private static final String MEMBERS = "node-a,node-b,node-c";
   private static final String EXT_PATH = "/var/wiremock/extensions/clustered-wiremock.jar";

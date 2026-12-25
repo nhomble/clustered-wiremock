@@ -56,13 +56,13 @@ class ClusteredWireMockK8sIT {
             .withFileFromPath("app.jar", extensionJar())
             .withDockerfileFromBuilder(
                 b ->
-                    b.from("wiremock/wiremock:3.13.2")
+                    b.from("wiremock/wiremock:3.13.3")
                         .copy("app.jar", "/var/wiremock/extensions/clustered-wiremock.jar")
                         .build())
             .get();
 
     // 2. Start k3s and load the local image into its containerd (it can't pull an unpushed image).
-    k3s = new K3sContainer(DockerImageName.parse("rancher/k3s:v1.31.2-k3s1"));
+    k3s = new K3sContainer(DockerImageName.parse("rancher/k3s:v1.37.4-k3s1"));
     k3s.start();
     loadImageIntoK3s(builtImage);
 

@@ -104,9 +104,9 @@ this library only adds clustering.
 
 | Dependency | Version |
 |------------|---------|
-| WireMock | 3.13.2 (provided by the image/host) |
-| Hazelcast | 5.5.0 |
-| ulid-creator | 5.2.3 |
+| WireMock | 3.13.3 (provided by the image/host) |
+| Hazelcast | 5.7.0 |
+| ulid-creator | 5.2.4 |
 | Java | 17 (extension jar targets 17 to load in the stock image) |
 
 ## Scope

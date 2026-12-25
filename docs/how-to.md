@@ -20,7 +20,7 @@ default) loads it with no `--extensions` flag.
 Bake it into an image — the example [`Dockerfile`](../Dockerfile) pulls the jar from Maven Central:
 
 ```dockerfile
-FROM wiremock/wiremock:3.13.2
+FROM wiremock/wiremock:3.13.3
 ADD https://repo1.maven.org/maven2/io/github/nhomble/clustered-wiremock/0.1.0/clustered-wiremock-0.1.0-extension.jar \
     /var/wiremock/extensions/clustered-wiremock.jar
 ```
