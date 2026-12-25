@@ -15,7 +15,7 @@ datastore.
 WireMock 3 keeps its state behind a `Stores` interface, and in principle you could hand WireMock a
 Hazelcast-backed `Stores` so the journal and stub registry simply *are* distributed maps. But that seam
 (`WireMockConfiguration.withStores(...)`) is only reachable when you build the server in Java — and the
-whole point here is the **stock WireMock Docker image**, where you can't. Verified against the 3.13.2
+whole point here is the **stock WireMock Docker image**, where you can't. Verified against the 3.13.3
 source: standalone hard-wires `new DefaultStores(...)`; there is no CLI flag, system property,
 ServiceLoader hook, or extension point to replace `Stores`.
 

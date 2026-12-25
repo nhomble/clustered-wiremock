@@ -3,7 +3,7 @@
 # so dynamic pod IPs and `kubectl scale` just work — no static member list.
 #
 # Prereqs: build and push an image with the extension baked in (see the repo Dockerfile):
-#   docker build -t <registry>/clustered-wiremock:0.1.0 . && docker push <registry>/clustered-wiremock:0.1.0
+#   docker build -t <registry>/clustered-wiremock:<version> . && docker push <registry>/clustered-wiremock:<version>
 #
 #   kubectl apply -f k8s/clustered-wiremock.yaml
 #   kubectl scale deployment/wiremock --replicas=5      # cluster grows/shrinks automatically
@@ -84,7 +84,7 @@ spec:
       serviceAccountName: wiremock
       containers:
         - name: wiremock
-          image: <registry>/clustered-wiremock:0.1.0 # stock wiremock + extension jar (repo Dockerfile)
+          image: <registry>/clustered-wiremock:<version> # stock wiremock + extension jar (repo Dockerfile)
           ports:
             - name: http
               containerPort: 8080
