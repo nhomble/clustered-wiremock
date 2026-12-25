@@ -25,7 +25,7 @@ Drop it onto a stock WireMock's classpath — ServiceLoader auto-loads it, no fl
 [`Dockerfile`](Dockerfile) pulls it straight from Central:
 
 ```dockerfile
-FROM wiremock/wiremock:3.13.2
+FROM wiremock/wiremock:3.13.3
 ADD https://repo1.maven.org/maven2/io/github/nhomble/clustered-wiremock/0.1.0/clustered-wiremock-0.1.0-extension.jar \
     /var/wiremock/extensions/clustered-wiremock.jar
 ```
