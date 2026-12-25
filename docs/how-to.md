@@ -18,11 +18,12 @@ Task-focused recipes. Each is independent — jump to the one you need.
 Put the **extension jar** on a stock WireMock's classpath. WireMock's ServiceLoader auto-scan (on by
 default) loads it with no `--extensions` flag.
 
-Bake it into an image — the example [`Dockerfile`](../Dockerfile) pulls the jar from Maven Central:
+Bake it into an image — the example [`Dockerfile`](../Dockerfile) pulls the jar from Maven Central
+(replace `VERSION` with a [published release](https://central.sonatype.com/artifact/io.github.nhomble/clustered-wiremock)):
 
 ```dockerfile
 FROM wiremock/wiremock:3.13.3
-ADD https://repo1.maven.org/maven2/io/github/nhomble/clustered-wiremock/0.2.0/clustered-wiremock-0.2.0-extension.jar \
+ADD https://repo1.maven.org/maven2/io/github/nhomble/clustered-wiremock/VERSION/clustered-wiremock-VERSION-extension.jar \
     /var/wiremock/extensions/clustered-wiremock.jar
 ```
 
@@ -59,7 +60,7 @@ Requirements (all in the example manifest [`k8s/clustered-wiremock.yaml`](../k8s
 - An image with the extension baked in (the repo [`Dockerfile`](../Dockerfile)).
 
 ```bash
-docker build -t <registry>/clustered-wiremock:0.2.0 . && docker push <registry>/clustered-wiremock:0.2.0
+docker build -t <registry>/clustered-wiremock:<version> . && docker push <registry>/clustered-wiremock:<version>
 kubectl apply -f k8s/clustered-wiremock.yaml
 kubectl scale deployment/wiremock --replicas=5     # cluster grows/shrinks automatically
 ```
@@ -77,9 +78,9 @@ mvn verify -Pk8s -Dit.test=ClusteredWireMockK8sIT -Dtest=none -Dsurefire.failIfN
 
 ## Upgrade a running cluster
 
-Release 0.2.0 moves Hazelcast from 5.5 to 5.7. Open-source Hazelcast does not support members on
-different minor versions in one cluster, so don't roll nodes one at a time: stop every node, then start
-them all on the new version. On Kubernetes:
+Open-source Hazelcast does not support members on different minor versions in one cluster. When a release
+changes Hazelcast's minor version (e.g. 5.5 to 5.7), don't roll nodes one at a time: stop every node,
+then start them all on the new version. On Kubernetes:
 
 ```bash
 kubectl scale deployment/wiremock --replicas=0
