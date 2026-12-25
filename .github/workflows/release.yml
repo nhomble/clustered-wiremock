@@ -1,0 +1,69 @@
+name: Release
+
+# Uploads a release to the Sonatype Central Portal. Set the version in pom.xml, merge, then tag it:
+#   git tag -a v1.2.3 -m "clustered-wiremock 1.2.3" && git push origin v1.2.3
+# To (re)run for an existing tag, use "Run workflow" with that tag.
+#
+# The upload is validated but not published (autoPublish is false in pom.xml): finish by clicking
+# Publish at https://central.sonatype.com/publishing/deployments
+#
+# Required repo secrets:
+#   GPG_PRIVATE_KEY         `gpg --armor --export-secret-keys <KEYID>`
+#   MAVEN_GPG_PASSPHRASE    the key's passphrase
+#   CENTRAL_TOKEN_USERNAME  Sonatype Central user-token username
+#   CENTRAL_TOKEN_PASSWORD  Sonatype Central user-token password
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to release, e.g. v0.2.0'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest # Docker daemon for the Testcontainers gate + deploy
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.TAG }}
+
+      - name: Set up JDK 21 (+ GPG import + settings.xml for Central)
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          server-id: central
+          server-username-env-var: CENTRAL_TOKEN_USERNAME
+          server-password-env-var: CENTRAL_TOKEN_PASSWORD
+          gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
+          gpg-passphrase-env-var: MAVEN_GPG_PASSPHRASE
+
+      - name: Check that the tag matches the pom version
+        run: |
+          version=$(mvn -B -q help:evaluate -Dexpression=project.version -DforceStdout)
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG does not match pom.xml version $version"
+            exit 1
+          fi
+
+      - name: Build, test, sign, upload to Central
+        run: mvn -B --no-transfer-progress -Prelease deploy
+        env:
+          CENTRAL_TOKEN_USERNAME: ${{ secrets.CENTRAL_TOKEN_USERNAME }}
+          CENTRAL_TOKEN_PASSWORD: ${{ secrets.CENTRAL_TOKEN_PASSWORD }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
