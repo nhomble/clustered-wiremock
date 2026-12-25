@@ -4,6 +4,7 @@ Task-focused recipes. Each is independent — jump to the one you need.
 
 - [Add to the stock WireMock Docker image](#add-to-the-stock-wiremock-docker-image)
 - [Run on Kubernetes (Deployment / ReplicaSet)](#run-on-kubernetes-deployment--replicaset)
+- [Upgrade a running cluster](#upgrade-a-running-cluster)
 - [Cluster across containers with TCP/IP discovery](#cluster-across-containers-with-tcpip-discovery)
 - [Change the map or cluster names](#change-the-map-or-cluster-names)
 - [Upload stubs over the admin API](#upload-stubs-over-the-admin-api)
@@ -21,7 +22,7 @@ Bake it into an image — the example [`Dockerfile`](../Dockerfile) pulls the ja
 
 ```dockerfile
 FROM wiremock/wiremock:3.13.3
-ADD https://repo1.maven.org/maven2/io/github/nhomble/clustered-wiremock/0.1.0/clustered-wiremock-0.1.0-extension.jar \
+ADD https://repo1.maven.org/maven2/io/github/nhomble/clustered-wiremock/0.2.0/clustered-wiremock-0.2.0-extension.jar \
     /var/wiremock/extensions/clustered-wiremock.jar
 ```
 
@@ -58,7 +59,7 @@ Requirements (all in the example manifest [`k8s/clustered-wiremock.yaml`](../k8s
 - An image with the extension baked in (the repo [`Dockerfile`](../Dockerfile)).
 
 ```bash
-docker build -t <registry>/clustered-wiremock:0.1.0 . && docker push <registry>/clustered-wiremock:0.1.0
+docker build -t <registry>/clustered-wiremock:0.2.0 . && docker push <registry>/clustered-wiremock:0.2.0
 kubectl apply -f k8s/clustered-wiremock.yaml
 kubectl scale deployment/wiremock --replicas=5     # cluster grows/shrinks automatically
 ```
@@ -73,6 +74,21 @@ it's excluded from the default build — run it with:
 ```bash
 mvn verify -Pk8s -Dit.test=ClusteredWireMockK8sIT -Dtest=none -Dsurefire.failIfNoSpecifiedTests=false
 ```
+
+## Upgrade a running cluster
+
+Release 0.2.0 moves Hazelcast from 5.5 to 5.7. Open-source Hazelcast does not support members on
+different minor versions in one cluster, so don't roll nodes one at a time: stop every node, then start
+them all on the new version. On Kubernetes:
+
+```bash
+kubectl scale deployment/wiremock --replicas=0
+kubectl wait --for=delete pod -l app=wiremock --timeout=120s
+kubectl apply -f k8s/clustered-wiremock.yaml       # new image tag; restores the manifest's replicas: 3
+```
+
+Cluster state is held in memory, so the journal and any stubs added over the admin API are lost when the
+last node stops. Re-upload those stubs afterwards.
 
 ## Cluster across containers with TCP/IP discovery
 

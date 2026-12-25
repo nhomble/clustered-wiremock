@@ -26,7 +26,7 @@ Drop it onto a stock WireMock's classpath — ServiceLoader auto-loads it, no fl
 
 ```dockerfile
 FROM wiremock/wiremock:3.13.3
-ADD https://repo1.maven.org/maven2/io/github/nhomble/clustered-wiremock/0.1.0/clustered-wiremock-0.1.0-extension.jar \
+ADD https://repo1.maven.org/maven2/io/github/nhomble/clustered-wiremock/0.2.0/clustered-wiremock-0.2.0-extension.jar \
     /var/wiremock/extensions/clustered-wiremock.jar
 ```
 
@@ -42,7 +42,7 @@ Embedding WireMock in Java instead? Depend on it and wire in `ClusteredExtension
 <dependency>
   <groupId>io.github.nhomble</groupId>
   <artifactId>clustered-wiremock</artifactId>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
 </dependency>
 ```
 

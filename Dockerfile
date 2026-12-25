@@ -6,6 +6,6 @@
 #   docker run -e WIREMOCK_CLUSTER_MEMBERS=node-a,node-b clustered-wiremock
 FROM wiremock/wiremock:3.13.3
 
-ARG CWM_VERSION=0.1.0
+ARG CWM_VERSION=0.2.0
 ADD https://repo1.maven.org/maven2/io/github/nhomble/clustered-wiremock/${CWM_VERSION}/clustered-wiremock-${CWM_VERSION}-extension.jar \
     /var/wiremock/extensions/clustered-wiremock.jar
